@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "Aura Chatbot API",
+    "description": "Run in order. Postman cookie jar persists the HttpOnly session. Set email/password variables. Chat/message IDs are captured automatically. Demo mode needs no paid API key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "email",
+      "value": "alex@example.test"
+    },
+    {
+      "key": "password",
+      "value": "choose-a-long-local-password"
+    },
+    {
+      "key": "chatId",
+      "value": ""
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register (choose a unique email)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alex Example\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Current user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Create conversation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/chats",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"professional\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"chatId\", pm.response.json().chat.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send message",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/messages",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"chatId\": \"{{chatId}}\",\n  \"content\": \"Explain how this chatbot works\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.response.to.have.status(200));",
+              "const messages = pm.response.json().chat.messages;",
+              "pm.collectionVariables.set(\"messageId\", messages[messages.length - 1].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List conversations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/chats"
+      }
+    },
+    {
+      "name": "Get conversation",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/chats/{{chatId}}"
+      }
+    },
+    {
+      "name": "Rename conversation",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/chats/{{chatId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Architecture questions\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Rate response",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/chats/{{chatId}}/messages/{{messageId}}/feedback",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Save preferences",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/preferences",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"botName\": \"Aura\",\n  \"theme\": \"light\",\n  \"language\": \"English\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin analytics (admin only)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/admin/analytics"
+      }
+    },
+    {
+      "name": "Delete conversation",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/chats/{{chatId}}"
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    }
+  ]
+}

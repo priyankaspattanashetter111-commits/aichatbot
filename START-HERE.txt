@@ -1,0 +1,21 @@
+AURA — AI CHATBOT PROJECT
+
+1. Read README.md first.
+2. Install Node.js 22 LTS and pnpm 10.30.3.
+3. On Windows, double-click START-WINDOWS.cmd.
+   Or follow the commands under "Start here" in README.md.
+4. Visit http://localhost:3000 after both services start.
+
+The default is a clearly labeled demo. For real AI, add your own
+server-side OpenAI key and set AI_MODE=live in backend/.env.
+
+To use ALL backend technologies together, follow the Docker Compose
+section in README.md (Express + Flask + Spring Boot + MongoDB).
+
+docs/IMPLEMENTATION-GUIDE.md explains every development step.
+docs/REQUIREMENTS.md maps the entire PDF to the implementation.
+docs/PRESENTATION.md helps you explain and demonstrate the project.
+docs/TESTING.md records completed checks and configuration limits.
+
+The original brief is included under docs/reference/.
+No passwords, API keys, personal chat data, or node_modules are packaged.
