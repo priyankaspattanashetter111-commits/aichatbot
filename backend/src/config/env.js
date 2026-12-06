@@ -1,7 +1,11 @@
 import 'dotenv/config';
 import { randomBytes } from 'node:crypto';
+const rawTrustProxy = process.env.TRUST_PROXY;
+const trustProxy = rawTrustProxy === undefined ? 1 : (/^\d+$/.test(rawTrustProxy) ? Number(rawTrustProxy) : rawTrustProxy);
 export const config = {
-  port: Number(process.env.PORT || 4000), origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  port: Number(process.env.API_PORT || process.env.PORT || 4000),
+  origin: (process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').replace(/\/+$/, ''),
+  trustProxy,
   production: process.env.NODE_ENV === 'production', secret: process.env.JWT_SECRET || randomBytes(48).toString('hex'),
   storage: process.env.STORAGE || 'file', mongo: process.env.MONGODB_URI || 'mongodb://localhost:27017/aura',
   aiMode: process.env.AI_MODE || 'demo', apiKey: process.env.OPENAI_API_KEY,

@@ -12,6 +12,7 @@ import {authenticate,sameOrigin} from './middleware/auth.js';
 
 export function createApp(store){
  const app=express();const server=createServer(app);
+ app.set('trust proxy',config.trustProxy);
  app.use(helmet(),cors({origin:config.origin,credentials:true}),express.json({limit:'24kb'}),cookieParser(),sameOrigin);
  const io=new Server(server,{addTrailingSlash:false,cors:{origin:config.origin,credentials:true},maxHttpBufferSize:24000,allowRequest:(req,done)=>done(null,req.headers.origin===config.origin||(!req.headers.origin&&req.headers['sec-fetch-site']==='same-origin'))});
  io.use(async(socket,next)=>{
