@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env
+.env.local
+data/
+target/
+__pycache__/
+*.log
+playwright-report/
+test-results/
+
+.tools/
