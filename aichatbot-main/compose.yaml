@@ -1,0 +1,46 @@
+services:
+  mongo:
+    image: mongo:8
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 20
+  nlp:
+    build: ./services/nlp
+    environment:
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in root .env}
+  analytics:
+    build: ./services/analytics
+    environment:
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in root .env}
+  api:
+    build: {context: ., target: api}
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      FRONTEND_URL: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in root .env}
+      STORAGE: mongo
+      MONGODB_URI: mongodb://mongo:27017/aura
+      AI_MODE: ${AI_MODE:-demo}
+      AI_PROVIDER: ${AI_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      NLP_URL: http://nlp:5001
+      ANALYTICS_URL: http://analytics:8081
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    depends_on:
+      mongo: {condition: service_healthy}
+      nlp: {condition: service_started}
+      analytics: {condition: service_started}
+  web:
+    build: {context: ., target: web}
+    environment: {API_URL: "http://api:4000"}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  mongo-data:

@@ -1,0 +1,6 @@
+{
+  "name": "aura-chatbot", "version": "1.0.0", "private": true,
+  "scripts": {"dev": "concurrently -k -n api,web \"pnpm --dir backend dev\" \"pnpm --dir frontend dev\"", "build": "pnpm --dir frontend build", "test": "pnpm --dir backend test", "start": "concurrently -k \"pnpm --dir backend start\" \"pnpm --dir frontend start\""},
+  "devDependencies": {"concurrently": "^9.2.1"},
+  "packageManager": "pnpm@10.30.3", "engines": {"node": ">=22"}
+}
